@@ -11,7 +11,7 @@ Its log says why. The usual causes:
 
 - **No password yet**: the setup token is in the container's log. A restart writes a new one.
 - **Forgot it**: `docker exec plex-library-helperr python main.py --reset-login`. See [[Installation]].
-- **Locked out**: five wrong passwords within 15 minutes lock sign-in for a while. Behind a reverse proxy everyone shares that count, since Helperr can't trust a forwarded address.
+- **Locked out**: five wrong passwords within 15 minutes lock sign-in until the first of them is 15 minutes old (15 minutes at most; the page says how long is left). Restarting the container clears it. Behind a reverse proxy everyone shares that count, since Helperr can't trust a forwarded address.
 - **Cloudflare mode**: check the Access application's AUD tag matches `CF_ACCESS_AUD`, and your email is in `ALLOWED_EMAILS`. Denials are logged on Events, with the reason.
 
 ## A connection test fails

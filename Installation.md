@@ -55,7 +55,7 @@ The token means only someone who can read the server's logs can create the login
 After that:
 
 - Change the password under **Settings → Login**, where you can also sign out every other browser.
-- Five wrong passwords within 15 minutes lock sign-in for a while.
+- Five wrong passwords within 15 minutes lock sign-in until the first of them is 15 minutes old, so 15 minutes at most. The sign-in page says how long is left, and restarting the container clears it.
 - Browsers stay signed in for 30 days after you last used them, 90 days at most.
 - To use it away from home, put it behind a reverse proxy with HTTPS (Nginx Proxy Manager, SWAG, Traefik, a Cloudflare Tunnel) instead of opening the port on your router.
 
