@@ -2,8 +2,6 @@
 
 This wiki walks through each part of the app with screenshots. The [README](https://github.com/RyanThornburg/plex-library-helperr#readme) has the short version and the settings reference.
 
-All data in the screenshots is made up.
-
 ![The Status page](images/status.png)
 
 ## Start here
