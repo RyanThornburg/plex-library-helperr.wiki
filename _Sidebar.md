@@ -1,0 +1,28 @@
+**[[Home]]**
+
+**Setup**
+- [[Installation]]
+- [[Getting Started]]
+
+**Watching**
+- [[Status]]
+- [[Stuck Downloads]]
+- [[Library]]
+- [[Requests]]
+- [[Playback]]
+
+**Jobs**
+- [[Runs and Schedules]]
+- [[Movers and Profilers]]
+- [[Removers]]
+- [[Duplicate Versions]]
+- [[Empty Trash]]
+- [[TRaSH Guides Sync]]
+
+**More**
+- [[Webhooks and Kometa]]
+- [[Settings]]
+- [[Events and Logs]]
+- [[API]]
+- [[Command Line]]
+- [[Troubleshooting]]
