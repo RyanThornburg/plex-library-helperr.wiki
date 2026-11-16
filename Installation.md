@@ -8,7 +8,7 @@ Helperr runs as one Docker container. These steps use Unraid's Docker tab, but a
 | --- | --- |
 | `latest` | The newest release. Use this one. |
 | `2` | The newest 2.x release. It never jumps to a 3.0 that needs you to change something. |
-| `2.4.0` | That exact release, if you'd rather update by hand. |
+| `2.5.0` | That exact release, if you'd rather update by hand. |
 | `edge` | Every push to `mainline`, before it's released. |
 | `sha-<commit>` | One exact build, to pin or roll back to. |
 
