@@ -69,6 +69,9 @@ SHOTS = [
     
     ("requests", "/requests?period=all", None, None, 1360),
     ("playback", "/playback?window=30d", None, None, 1360),
+    ("assistant", "/assistant/3", None, None, 1360),
+    ("assistant-popup", "/status?refresh=0", lambda p: (p.click("[data-chat-launcher]"), p.click("[data-panel-chat]"), p.locator(".chat-popup .answer").wait_for()), "viewport", 1360),
+    ("assistant-settings", "/settings/assistant", None, None, 1360),
     ("events", "/events", None, None, 1360),
     ("logs", "/logs", None, None, 1360),
     ("settings-general", "/settings", None, None, 1360),
@@ -94,7 +97,10 @@ with sync_playwright() as pw:
             setup(page)
             page.wait_for_load_state("networkidle")
         target = OUT / f"{name}.png"
-        if callable(element):
+        if element == "viewport":
+            # what's on screen: a full page capture would move fixed things like the chat popup
+            page.screenshot(path=str(target))
+        elif callable(element):
             page.screenshot(path=str(target), full_page=True, clip=element(page))
         elif element:
             page.locator(element).screenshot(path=str(target))

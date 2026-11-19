@@ -14,6 +14,7 @@ This wiki walks through each part of the app with screenshots. The [README](http
 - [[Status]]: what every service is doing, what needs you, and a history of problems.
 - [[Stuck Downloads]]: remove downloads Radarr and Sonarr won't finish, by hand or automatically.
 - [[Library]], [[Requests]], [[Playback]]: what nobody watches, who watches what they asked for, and who is transcoding and why.
+- [[Assistant]]: ask Claude about a problem in plain words; it investigates your services and proposes a fix you confirm.
 
 ## Jobs
 

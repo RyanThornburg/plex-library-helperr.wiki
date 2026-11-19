@@ -57,6 +57,13 @@ The check runs from inside the container, so it's the container's view of the ne
 
 They need Tautulli (and Plex; Requests also needs Seerr), and the first sync can take a few minutes on a big server. The page names any connection it's missing and when it last synced. **Sync now** runs one straight away; errors show on the page and in Events.
 
+## The Assistant
+
+- **There's no Ask button:** add an Anthropic API key on Settings → Assistant. The button shows on every page except the Assistant page itself.
+- **"Your credit balance is too low":** the key's Anthropic account needs credits (Billing in the Anthropic Console). API use isn't covered by a Claude.ai subscription.
+- **The answer appears all at once instead of as it's written:** something between your browser and Helperr (a proxy or tunnel) is holding back the live updates. The chat notices and checks every 3 seconds instead, so it still works.
+- **A proposed fix can't be confirmed:** it was proposed over a day ago. Ask again for a fresh look.
+
 ## Still stuck?
 
 Open an [issue](https://github.com/RyanThornburg/plex-library-helperr/issues) with your version (bottom of the sidebar), what you expected, and what happened. Check logs for keys, addresses and names you don't want public before pasting them.

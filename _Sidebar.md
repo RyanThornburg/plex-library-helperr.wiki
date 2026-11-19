@@ -10,6 +10,7 @@
 - [[Library]]
 - [[Requests]]
 - [[Playback]]
+- [[Assistant]]
 
 **Jobs**
 - [[Runs and Schedules]]

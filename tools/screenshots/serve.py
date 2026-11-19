@@ -9,7 +9,7 @@ sys.path.insert(0, os.getcwd())
 sys.path.insert(0, str(Path(__file__).parent))
 tmp = Path(tempfile.mkdtemp())
 os.environ["DATA_DIR"] = str(tmp)
-os.environ["HELPERR_VERSION"] = "2.4.0"
+os.environ["HELPERR_VERSION"] = "2.7.0"
 
 import requests, uvicorn
 from sqlalchemy.orm import Session
@@ -177,7 +177,37 @@ trash_guides.ArrSettings = lambda url, key, log_name: fake_arr
 # ---------------------------------------------------------------- the app
 settings = WebSettings(team_domain="", audience="", allowed_emails=frozenset(), database_path=tmp / "helperr.db",
                        secret_key="s" * 40, auth_mode="password", allow_remover_apply=True)
-app = create_app(settings, run_job=fake_job, run_scheduler=False, lookups=Lookups())
+# ---------------------------------------------------------------- the assistant: a fake Claude
+from unittest.mock import patch
+from tests.test_assistant import FakeClient, Response, tool_use, THINKING
+from web.assistant_actions import Plan
+import web.assistant, web.assistant_tools, web.assistant_routes
+
+ANSWER = """**The episode's file is gone from disk, and Sonarr hasn't noticed.** Plex lists S02E04 but its only version points at a file that no longer exists, so playback fails straight away.
+
+What shows it:
+- Sonarr imported `Harbor.Lights.S02E04.1080p.WEB.h264-GRP.mkv` on 12 Nov and has no deletion in its history since.
+- Plex's item has one version, `/mnt/media/tv/Harbor Lights/Season 02/Harbor Lights - S02E04.mkv`, and Tautulli's last two plays of it (jordan, on the living room TV) stopped at 0%.
+- Helperr's duplicate versions run #5 on 14 Nov kept the `.mp4` the converter made, but Sonarr still points at the `.mkv`.
+
+**Fix:** rescan the series in Sonarr so it finds the `.mp4`, then refresh the episode in Plex. Both are proposed below."""
+PLANS = iter([
+    Plan({"media_id": 12}, "Sonarr refreshes Harbor Lights' information and rescans its folder (/data/media/tv/Harbor Lights) for files it lost track of.", "Refresh and rescan"),
+    Plan({"rating_key": 48213}, "Plex refreshes the metadata of Harbor Lights – S02E04 – Low Tide and reads its files again.", "Refresh in Plex"),
+])
+RESULTS = {
+    "find_media": '[{"service":"sonarr","id":12,"title":"Harbor Lights","year":2024,"path":"/data/media/tv/Harbor Lights"}]',
+    "arr_get": '[{"id":3104,"relativePath":"Season 02/Harbor.Lights.S02E04.1080p.WEB.h264-GRP.mkv","dateAdded":"2026-11-12T03:14:00Z"}]',
+    "plex_get": '{"Metadata":[{"ratingKey":"48213","title":"Low Tide","Media":[{"Part":[{"file":"/mnt/media/tv/Harbor Lights/Season 02/Harbor Lights - S02E04.mkv","exists":false}]}]}]}',
+    "tautulli": '{"data":[{"user":"jordan","player":"Living Room TV","percent_complete":0},{"user":"jordan","player":"Living Room TV","percent_complete":0}]}',
+    "helperr_query": '{"columns":["id","finished_at"],"rows":[[5,"2026-11-14 04:10"]]}',
+}
+fake_claude = FakeClient([])
+patch("web.assistant.check", lambda settings, params: next(PLANS)).start()
+patch("web.assistant_tools.run_tool", lambda ctx, name, args: (RESULTS.get(name, "[]"), False)).start()
+patch("web.assistant_routes.perform", lambda *a: "Sonarr started RefreshSeries (command 8812, queued)").start()
+
+app = create_app(settings, run_job=fake_job, run_scheduler=False, lookups=Lookups(), assistant_client=fake_claude)
 engine = app.state.engine
 TOKEN = ""
 
@@ -215,9 +245,11 @@ doc = {
     "links": [{"name": "Tracearr", "url": "http://192.168.1.10:3000", "service": "plex"}],
     "radarr": {"baseurl": "http://radarr:7878", "public_url": "https://radarr.example.com", "tag": "helperr"},
     "sonarr": {"baseurl": "http://sonarr:8989", "public_url": "https://sonarr.example.com", "tag": "helperr"},
+    "assistant": {"model": "claude-opus-5-5", "effort": "high", "max_tool_calls": 30},
 }
 SECRETS = {"radarr.apikey": "k", "sonarr.apikey": "k", "plex.token": "k", "tautulli.apikey": "k", "seerr.apikey": "k",
-           "sabnzbd.apikey": "k", "bazarr.apikey": "k", "unraid.apikey": "k", "autoscan.password": "k"}
+           "sabnzbd.apikey": "k", "bazarr.apikey": "k", "unraid.apikey": "k", "autoscan.password": "k",
+           "assistant.apikey": "k"}
 save(doc, "Connections", SECRETS)
 doc["radarr"]["movers"] = [
     {"path": f"{M}/documentaries", "genres": ["Documentary"], "plex_library": "Documentaries"},
@@ -400,6 +432,30 @@ for i, (lvl, comp, msg) in enumerate([
     t = (NOW - timedelta(minutes=90 - i * 7)).strftime("%Y-%m-%d %H:%M:%S,000")
     lines.append(f"{lvl} {t} [jobs.py:{100 + i}]\t {comp}\t {msg}")
 (logs / "web.log").write_text("\n".join(lines) + "\n")
+
+# assistant chats: two short ones, then the investigation the screenshots show
+for q in ("Why didn't Orbit Nine download?", "Who transcoded the most this week?"):
+    fake_claude.script.append(Response("end_turn", {"type": "text", "text": "Orbit Nine is waiting for a 1080p release: Radarr searched twice and found only 2160p, which the profile doesn't allow."}))
+    s.post(base + "/assistant", data={"question": q})
+    app.state.assistant.wait_idle()
+fake_claude.script += [
+    Response("tool_use", THINKING, tool_use("a", "find_media", query="harbor lights", service="sonarr")),
+    Response("tool_use", THINKING, tool_use("b", "arr_get", service="sonarr", path="episodefile", params={"seriesId": 12}),
+             tool_use("c", "arr_get", service="sonarr", path="history/series", params={"seriesId": 12}),
+             tool_use("d", "plex_get", path="library/metadata/48213")),
+    Response("tool_use", THINKING, tool_use("e", "tautulli", cmd="get_history", params={"rating_key": 48213}),
+             tool_use("f", "helperr_query", sql="SELECT id, finished_at FROM job_runs WHERE job = 'duplicates' ORDER BY id DESC LIMIT 1")),
+    Response("tool_use", THINKING,
+             tool_use("g", "propose_action", action="sonarr_series_refresh", media_id=12, reason="Sonarr still tracks the deleted .mkv; a rescan finds the .mp4 next to it."),
+             tool_use("h", "propose_action", action="plex_refresh", rating_key=48213, reason="Plex then reads the episode's files again.")),
+    Response("end_turn", {"type": "text", "text": ANSWER}),
+]
+s.post(base + "/assistant", data={"question": "S02E04 of Harbor Lights won't play on the living room TV, it errors straight away"})
+app.state.assistant.wait_idle()
+from web.db import AssistantAction
+with Session(engine) as db:
+    first = min(a.id for a in db.query(AssistantAction))
+s.post(base + f"/assistant/actions/{first}/confirm")
 
 print("READY", base, flush=True)
 while True: time.sleep(60)

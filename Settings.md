@@ -8,6 +8,7 @@ Everything is set up in the app; there's no config file to edit. **Settings** in
 | Duplicates | Which libraries, minimum age, max deletes | [[Duplicate Versions]] |
 | Stuck downloads | Auto-remove for Radarr and Sonarr | [[Stuck Downloads]] |
 | TRaSH Guides | What each arr follows | [[TRaSH Guides Sync]] |
+| Assistant | The Anthropic API key, model, effort and lookups per question | [[Assistant]] |
 | Webhook | The API key, Radarr/Sonarr and Kometa setup | [[Webhooks and Kometa]] |
 | Login | Password and signed-in browsers | Below |
 | History | Every saved version of the settings | Below |

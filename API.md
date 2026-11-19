@@ -51,6 +51,17 @@ Body: `{"name", "job", "cron", "timezone", "dry_run", "enabled"}`.
 
 Invalid filters return `422` with what's wrong.
 
+## Assistant
+
+| Endpoint | What it does |
+| --- | --- |
+| `POST /api/assistant` | Ask: `{"question": "...", "chat_id": 3}` (leave out `chat_id` for a new chat). `202` with `{"chat_id"}`, `409` while that chat is answering |
+| `GET /api/assistant` | Recent chats |
+| `GET /api/assistant/{id}` | A chat: status, questions, answers, lookups and proposals |
+| `POST /api/assistant/{id}/stop` | Stop the question it's answering, after its current step |
+
+Proposed fixes are confirmed on the page only. See [[Assistant]].
+
 ## Webhooks
 
 `POST /webhooks/arr` and `POST /webhooks/kometa` are the only addresses that take the app's API key instead of a sign-in. See [[Webhooks and Kometa]].
