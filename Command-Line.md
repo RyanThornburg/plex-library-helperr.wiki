@@ -7,7 +7,11 @@ python main.py --duplicates     # duplicate versions (plans only)
 python main.py --empty-trash    # empty Plex trash
 python main.py --serve          # the web app
 python main.py --reset-login    # forgot the web app's password
+python main.py --maintenance start "Appdata Backup"   # a backup is stopping containers
+python main.py --maintenance end                      # ...and it's finished
 ```
+
+`--maintenance` doesn't run a job: it tells the web app's health check that something is stopping containers on purpose, so it doesn't record them as problems until 10 minutes after `end` (6 hours at most without one). It's meant for a backup's pre-run and post-run scripts; see [Backups that stop containers](Status#backups-that-stop-containers).
 
 Each run logs a summary and exits with status 1 if anything failed.
 

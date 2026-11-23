@@ -22,13 +22,24 @@ On a phone the sidebar folds into a menu and the cards stack:
 
 | Service | What it checks |
 | --- | --- |
-| Unraid | Array state, each disk's state, errors, temperature and fill level (against the thresholds you set in Unraid), parity checks, containers set to autostart that aren't running, Unraid's own warnings and alerts |
-| Plex (through Tautulli) | Server reachable, streams and how they play, bandwidth |
+| Unraid | Array state, each disk's state, errors, temperature and fill level (against the thresholds you set in Unraid), parity checks, containers set to autostart that aren't running, Unraid's own warnings and alerts (until you dismiss them in Unraid, or Unraid says they're over: a disk back to normal temperature or usage, a plugin's all-clear) |
+| Plex | Through Tautulli: server reachable, streams and how they play, bandwidth. With the Plex token: each library's trash, whether Plex can read each library's newest files, remote access, and the settings Helperr relies on (see below) |
 | Radarr, Sonarr | Health checks, the queue (and what's stuck in it), missing and cutoff unmet counts, root folder free space |
 | SABnzbd | Queue, speed, failed downloads in the last 7 days, warnings, free space |
 | Bazarr | Health, wanted subtitles, throttled providers, its connection to Radarr/Sonarr |
 | Seerr | Pending requests and open issues (not kept in the incident history: they are work, not faults) |
 | Kometa | Its last run and its errors (see [[Webhooks and Kometa]]) |
+
+### Plex's own checks
+
+With the Plex token saved on Settings → Connections, the Plex card also asks Plex directly. These matter most when Plex runs on its own machine and reads the media over the network, since nothing else watches that mount:
+
+- **Trash** per library. Over Empty trash's **max items** is a warning (Empty trash skips that library); a trash holding a tenth of the library or more is an error, because that's what a missing media mount looks like after a scan.
+- **Files.** Plex checks that it can read each library's three newest files. If it can't read any of them, or takes over 10 seconds (a hung mount), that's an error.
+- **Settings.** "Empty trash automatically after every scan" turned on is a warning: with it on, a scan while the mount is missing removes the whole library before Empty trash can stop it. Remote access turned on but failing is a warning, since viewers away from home then go through Plex's relay (about 2 Mbps). Hardware transcoding or encoding off, and Allow media deletion off, are notes.
+- **CPU transcodes.** A video transcode encoded on the CPU while hardware transcoding is on is a warning: Plex has lost its GPU (Quick Sync, NVENC), usually after a kernel, driver or Plex update.
+
+Without Tautulli the card still works from the token alone, without streams.
 
 **Low disk space** is a warning when a Radarr/Sonarr root folder or a SABnzbd folder has less free space than **Low disk space below** (Settings → General, 100 GB by default, 0 turns it off).
 
@@ -45,6 +56,31 @@ The same checks run in the background every 5 minutes, page open or not. Each pr
 ![Incident history](images/status-history.png)
 
 Incidents are kept for a year.
+
+## Backups that stop containers
+
+Unraid's Appdata Backup plugin stops each container while it copies its appdata. Without telling Helperr, every night's backup shows up as a string of incidents: Radarr, Sonarr and Plex (Tautulli) can't be checked, containers set to autostart aren't running, Bazarr loses touch with the arrs. The plugin can run a script before and after each backup, and that script tells Helperr a backup is running.
+
+1. In Unraid's terminal (as root), create `/mnt/user/appdata/plex-library-helperr/appdata-backup.sh`:
+
+   ```bash
+   #!/bin/bash
+   # Appdata Backup runs this with pre-run before the backup and post-run after it
+   case "$1" in
+     pre-run)  docker exec plex-library-helperr python main.py --maintenance start "Appdata Backup" ;;
+     post-run) docker exec plex-library-helperr python main.py --maintenance end ;;
+   esac
+   exit 0
+   ```
+
+2. Make it executable: `chmod +x /mnt/user/appdata/plex-library-helperr/appdata-backup.sh`. The plugin skips a script that isn't.
+3. In **Settings → Appdata Backup**, set that path as both the **pre-run script** and the **post-run script**, and save.
+
+Put the script next to Helperr's `config` folder, not inside it. Appdata Backup runs it as root, and the container can write to its `config` folder: a script in there could be changed from inside the container, and root would run whatever it became. Created as root one folder up, only root can change it. The script always exits 0, so it can never stop a backup. Use the container's name if yours isn't `plex-library-helperr`.
+
+While the backup runs, and for 10 minutes after it finishes (services take a minute to answer again), the health check doesn't record services that can't be reached, stopped containers or Bazarr losing touch with an arr. The Status page says a backup is running. Anything still wrong after those 10 minutes is recorded as usual, and problems that were open before the backup carry on. If the backup never says it finished (the post-run script didn't run), it stops counting after 6 hours.
+
+Anything else that stops containers on purpose can do the same: `--maintenance start "<what>"` before, `--maintenance end` after (see [[Command Line]]).
 
 ## Stuck downloads
 

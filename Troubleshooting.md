@@ -53,6 +53,10 @@ Turn on **Allow media deletion** in Plex (Settings → Library). Plex answers 40
 
 The check runs from inside the container, so it's the container's view of the network. Open the service's card for the exact error. A brief blip clears on the next check; the incident history shows how long it lasted.
 
+## Services show as down every night
+
+That's usually Unraid's Appdata Backup stopping each container while it backs it up. Set up its pre-run and post-run script so Helperr knows when a backup is running: see [Backups that stop containers](Status#backups-that-stop-containers).
+
 ## Library, Requests or Playback are empty
 
 They need Tautulli (and Plex; Requests also needs Seerr), and the first sync can take a few minutes on a big server. The page names any connection it's missing and when it last synced. **Sync now** runs one straight away; errors show on the page and in Events.
