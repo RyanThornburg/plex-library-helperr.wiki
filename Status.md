@@ -54,17 +54,24 @@ When Plex runs on its own machine, it reads the media over the network, and noth
 #### Setting up node_exporter (Ubuntu or Debian)
 
 1. Install it: `sudo apt install prometheus-node-exporter`. It starts at once and on every boot, listening on port 9100. Check with `curl -s http://localhost:9100/metrics | head`.
-2. Don't leave it open: anyone who can reach port 9100 can read the machine's details. Do one or both of these.
-   - **A password.** Make a bcrypt hash (`sudo apt install apache2-utils`, then `htpasswd -nBC 12 "" | tr -d ':\n'`), and save it in `/etc/prometheus/web-config.yml`:
+2. Debian's and Ubuntu's node_exporter leaves out every mount under `/mnt` and `/media`, which is where media mounts usually are. Tell it to include them: in `/etc/default/prometheus-node-exporter`, set
+
+   ```bash
+   ARGS="--collector.filesystem.mount-points-exclude=^/(dev|proc|run|sys|var/lib/docker/.+|var/lib/containers/storage/.+)($|/)"
+   ```
+
+   then `sudo systemctl restart prometheus-node-exporter`. `curl -s http://localhost:9100/metrics | grep 'mountpoint="/mnt'` should now list your mounts. Without this the Plex host card warns that your mounts aren't among node_exporter's.
+3. Don't leave it open: anyone who can reach port 9100 can read the machine's details. Do one or both of these.
+   - **A password.** Make a bcrypt hash (`sudo apt install apache2-utils`, then `htpasswd -nBC 12 "" | tr -d ':\n'`). The package doesn't create `/etc/prometheus`, so `sudo mkdir -p /etc/prometheus`, then save the hash in `/etc/prometheus/web-config.yml`:
 
      ```yaml
      basic_auth_users:
        helperr: <the hash>
      ```
 
-     Then add `--web.config.file=/etc/prometheus/web-config.yml` to `ARGS` in `/etc/default/prometheus-node-exporter` and `sudo systemctl restart prometheus-node-exporter`. In Helperr the username is `helperr` and the password the one you hashed.
+     Let only root and node_exporter read it: `sudo chown root:prometheus /etc/prometheus/web-config.yml && sudo chmod 640 /etc/prometheus/web-config.yml`. Add `--web.config.file=/etc/prometheus/web-config.yml` to the same `ARGS` line (a space between the two options), and `sudo systemctl restart prometheus-node-exporter`. `curl -s -o /dev/null -w '%{http_code}\n' http://localhost:9100/metrics` now answers 401. In Helperr the username is `helperr` and the password the one you hashed.
    - **A firewall rule** that lets only the server running Helperr in. With ufw: `sudo ufw allow from 192.168.1.15 to any port 9100 proto tcp` (Helperr's container reaches it from its server's address). If ufw isn't on yet, allow SSH and Plex (32400) before `sudo ufw enable`.
-3. In Helperr, **Settings → Connections → Plex host**: the URL (`http://<plex machine>:9100`), the username and password if you set one, and the media mounts under **Mounts**, one per line (e.g. `/mnt/unraid/data`). **Test**, then **Save**.
+4. In Helperr, **Settings → Connections → Plex host**: the URL (`http://<plex machine>:9100`), the username and password if you set one, and the media mounts under **Mounts**, one per line (e.g. `/mnt/unraid/data`). **Test**, then **Save**.
 
 **Low disk space** is a warning when a Radarr/Sonarr root folder or a SABnzbd folder has less free space than **Low disk space below** (Settings → General, 100 GB by default, 0 turns it off).
 
