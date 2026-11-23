@@ -47,7 +47,7 @@ Without Tautulli the card still works from the token alone, without streams.
 When Plex runs on its own machine, it reads the media over the network, and nothing on Unraid can see whether that machine's mounts are healthy. The **Plex host** card reads the machine through [Prometheus node_exporter](https://github.com/prometheus/node_exporter), a small read-only agent (you don't need Prometheus itself):
 
 - **Media mounts.** A network mount (NFS, SMB) that stops answering is an error: node_exporter gives up on a hung mount after a few seconds and says so, instead of hanging. A mount listed under **Mounts** in its connection is also an error when it isn't mounted at all.
-- **Disks.** Free space against **Low disk space below**, and a disk Linux has remounted read-only (what it does when a disk has errors) is an error.
+- **Disks.** Free space against the machine's own **Low disk space below** (50 GB by default: its disk holds Plex's database, metadata and transcodes, not the media, so the library-sized threshold on Settings → General doesn't apply), and a disk Linux has remounted read-only (what it does when a disk has errors) is an error.
 - **Load and memory.** A 15-minute load over twice the number of cores, or under 5% of memory available, is a warning. A CPU at 90°C or more is a warning.
 - **Facts:** CPU use, load, memory, CPU temperature, network in and out, uptime. CPU use and network are averaged since the previous check, so they appear from the second check on.
 
@@ -71,7 +71,7 @@ When Plex runs on its own machine, it reads the media over the network, and noth
 
      Let only root and node_exporter read it: `sudo chown root:prometheus /etc/prometheus/web-config.yml && sudo chmod 640 /etc/prometheus/web-config.yml`. Add `--web.config.file=/etc/prometheus/web-config.yml` to the same `ARGS` line (a space between the two options), and `sudo systemctl restart prometheus-node-exporter`. `curl -s -o /dev/null -w '%{http_code}\n' http://localhost:9100/metrics` now answers 401. In Helperr the username is `helperr` and the password the one you hashed.
    - **A firewall rule** that lets only the server running Helperr in. With ufw: `sudo ufw allow from 192.168.1.15 to any port 9100 proto tcp` (Helperr's container reaches it from its server's address). If ufw isn't on yet, allow SSH and Plex (32400) before `sudo ufw enable`.
-4. In Helperr, **Settings → Connections → Plex host**: the URL (`http://<plex machine>:9100`), the username and password if you set one, and the media mounts under **Mounts**, one per line (e.g. `/mnt/unraid/data`). **Test**, then **Save**.
+4. In Helperr, **Settings → Connections → Plex**, under **Plex's machine**: node_exporter's URL (`http://<plex machine>:9100`), the username and password if you set one, the media mounts under **Mounts**, one per line (e.g. `/mnt/unraid/data`), and **Low disk space below** for the machine's own disk. **Test** tests Plex and the machine, then **Save**. Emptying the URL turns the machine's stats off.
 
 **Low disk space** is a warning when a Radarr/Sonarr root folder or a SABnzbd folder has less free space than **Low disk space below** (Settings → General, 100 GB by default, 0 turns it off).
 

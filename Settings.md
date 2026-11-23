@@ -39,7 +39,7 @@ Durations are written like `15m`, `12h`, `7d`. A typo is refused rather than gue
 
 API keys and tokens are encrypted with `HELPERR_SECRET_KEY` before they're saved, are never shown again, and are left out of the settings history. A key field left empty keeps the saved key.
 
-**Plex host** is the machine Plex runs on, read through node_exporter (see [Plex host](Status#plex-host) for setting it up). Its username and password are optional, for when node_exporter has basic auth; **Mounts** lists the media mounts that must be there.
+**Plex's machine**, in Plex's connection, is the machine Plex runs on when that isn't Unraid, read through node_exporter (see [Plex host](Status#plex-host) for setting it up). Its username and password are optional, for when node_exporter has basic auth; **Mounts** lists the media mounts that must be there; **Low disk space below** is its own (50 GB by default), since that machine holds Plex's data, not the library. An empty URL turns it off.
 
 If the secret key changes, the saved keys can't be read any more. The pages say which ones; enter them again.
 
