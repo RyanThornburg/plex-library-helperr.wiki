@@ -13,7 +13,7 @@ Everything is set up in the app; there's no config file to edit. **Settings** in
 | Login | Password and signed-in browsers | Below |
 | History | Every saved version of the settings | Below |
 
-Movers, profilers and removers are edited on their own pages in the sidebar.
+Movers, profilers and removers are edited on their own pages in the sidebar. [[Settings Reference]] lists the names behind every field, as error messages and the API use them.
 
 ## General
 

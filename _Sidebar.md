@@ -23,6 +23,7 @@
 **More**
 - [[Webhooks and Kometa]]
 - [[Settings]]
+- [[Settings Reference]]
 - [[Events and Logs]]
 - [[API]]
 - [[Command Line]]

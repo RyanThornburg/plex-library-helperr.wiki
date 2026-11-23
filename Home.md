@@ -1,6 +1,6 @@
 **Plex Library Helperr** is a web app that keeps an eye on a Plex setup (Plex, Radarr, Sonarr, SABnzbd, Seerr, Bazarr, Unraid, Kometa) and runs maintenance jobs against Radarr, Sonarr and Plex from one place.
 
-This wiki walks through each part of the app with screenshots. The [README](https://github.com/RyanThornburg/plex-library-helperr#readme) has the short version and the settings reference.
+This wiki walks through each part of the app with screenshots. The [README](https://github.com/RyanThornburg/plex-library-helperr#readme) has the short version.
 
 ![The Status page](images/status.png)
 
@@ -29,6 +29,7 @@ This wiki walks through each part of the app with screenshots. The [README](http
 
 - [[Webhooks and Kometa]]: let Radarr, Sonarr and Kometa tell Helperr what happened.
 - [[Settings]]: general options, connections, settings history and your login.
+- [[Settings Reference]]: the names behind every setting, as in error messages and the API.
 - [[Events and Logs]]: the app's own log.
 - [[API]]: the JSON endpoints behind the pages.
 - [[Command Line]]: run a job without the web app.

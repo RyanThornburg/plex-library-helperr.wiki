@@ -57,7 +57,8 @@ After that:
 - Change the password under **Settings → Login**, where you can also sign out every other browser.
 - Five wrong passwords within 15 minutes lock sign-in until the first of them is 15 minutes old, so 15 minutes at most. The sign-in page says how long is left, and restarting the container clears it.
 - Browsers stay signed in for 30 days after you last used them, 90 days at most.
-- To use it away from home, put it behind a reverse proxy with HTTPS (Nginx Proxy Manager, SWAG, Traefik, a Cloudflare Tunnel) instead of opening the port on your router.
+- To use it away from home, put it behind a reverse proxy with HTTPS (Nginx Proxy Manager, SWAG, Traefik, a Cloudflare Tunnel) instead of opening the port on your router. When the proxy says the connection is HTTPS (the `X-Forwarded-Proto` header, which those all send), the sign-in cookie is marked HTTPS only.
+- Behind a proxy, the five-wrong-passwords lock counts everyone coming through it together, but browsers already signed in carry on.
 
 **Forgot the password?** Run this on the server (or `python main.py --reset-login` in the container's Console):
 
@@ -89,5 +90,11 @@ Helperr checks every request for a valid Access token and an allowed email, so e
 ## Updating
 
 Pull the new image (Unraid: Check for Updates, or CA Auto Update). Database changes run by themselves at startup. A new major version (3.0) is the only kind that needs you to do something, and its changelog says what.
+
+### From version 1
+
+Version 1 was a command line script that read `config.toml`. Version 2 doesn't read it: settings live in the app's database and are edited on the Settings pages. Set up the web app as above, then enter your connections and rules in the app ([[Getting Started]], [[Settings Reference]] for the names you knew from `config.toml`). The command line jobs still work, reading the same database (see [[Command Line]]).
+
+Version 1 isn't maintained anymore. If you need it, its last commit is tagged `v1` and its image is `ghcr.io/ryanthornburg/plex-library-helperr:sha-b421917`.
 
 Next: [[Getting Started]].
