@@ -1,12 +1,12 @@
-Webhooks let Radarr, Sonarr and Kometa tell Helperr when something happens, instead of Helperr waiting for a schedule. **Settings → Webhook** has everything to copy.
+Webhooks let Radarr, Sonarr, Kometa and Tautulli tell Helperr when something happens, instead of Helperr waiting for a schedule. **Settings → Webhook** has everything to copy.
 
 ![Settings, Webhook](images/settings-webhook.png)
 
 ## The API key
 
-Radarr, Sonarr and Kometa send Helperr's API key with their webhooks. It's only accepted on the two webhook addresses, and all they can do is start movers and record Kometa's runs. Everything else needs you to sign in.
+Radarr, Sonarr, Kometa and Tautulli send Helperr's API key with their webhooks. It's only accepted on the webhook addresses, and all they can do is start movers and record Kometa's runs and Plex sessions. Everything else needs you to sign in.
 
-**Regenerate** makes a new key and stops the old one working right away. Paste the new one into Radarr, Sonarr and Kometa.
+**Regenerate** makes a new key and stops the old one working right away. Paste the new one into Radarr, Sonarr, Kometa and Tautulli.
 
 ## Radarr and Sonarr
 
@@ -49,3 +49,26 @@ The Status page then has a **Kometa** card:
 - a note when a newer Kometa version is out
 
 Kometa's problems go into the incident history like any other service's. **Forget Kometa** on Settings → Webhook deletes its stored runs if you stop using it. Runs are kept for 30 days.
+
+## Tautulli
+
+Someone who tries a title, can't get it to start and gives up often doesn't tell you. Tautulli's history leaves those tries out (plays under its ignore interval, 2 minutes by default), so nothing else in Helperr sees them. Tautulli still sends notifications for them, so a webhook agent can send every session to Helperr.
+
+In Tautulli: **Settings → Notification Agents → Add a new notification agent → Webhook**:
+
+| Field | Value |
+| --- | --- |
+| Webhook URL | `http://helperr:<key>@plex-library-helperr:8080/webhooks/tautulli` (Settings → Webhook has it with your key and a Copy button) |
+| Webhook Method | POST |
+| Triggers | **Playback Start**, **Playback Stop**, **Playback Error** |
+| Data | For each of those three triggers, paste the JSON from Settings → Webhook into **JSON Data**. Leave JSON Headers empty. |
+
+The key is the URL's password: Tautulli sends it as a login (basic auth), not in the address. The address uses the container's name, so Tautulli and Helperr need to share a Docker network; otherwise use Helperr's LAN address.
+
+What Helperr does with it:
+
+- A **failed start** is a session that stopped within 2 minutes having played under 30 seconds, or one Plex reported an error for.
+- A title that failed **3 times** for one person, with no play of it for them since, is a warning on the [[Status]] page's Plex card. So are **4** failed starts of different titles on one person's device. The warning stays until the title (or anything on that device) plays for them, or for 3 days, and goes into the incident history like any other problem.
+- [[Playback]] lists them under **Couldn't start**, and every failed start in the window under **Failed starts**.
+
+Sessions are kept for a year.

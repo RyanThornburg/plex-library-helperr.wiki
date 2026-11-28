@@ -23,7 +23,7 @@ On a phone the sidebar folds into a menu and the cards stack:
 | Service | What it checks |
 | --- | --- |
 | Unraid | Array state, each disk's state, errors, temperature and fill level (against the thresholds you set in Unraid), parity checks, containers set to autostart that aren't running, Unraid's own warnings and alerts (until you dismiss them in Unraid, or Unraid says they're over: a disk back to normal temperature or usage, a plugin's all-clear) |
-| Plex | Through Tautulli: server reachable, streams and how they play, bandwidth. With the Plex token: each library's trash, whether Plex can read each library's newest files, remote access, and the settings Helperr relies on (see below) |
+| Plex | Through Tautulli: server reachable, streams and how they play, bandwidth. With Tautulli's playback webhook: someone who keeps failing to start a title (see [[Webhooks and Kometa]]). With the Plex token: each library's trash, whether Plex can read each library's newest files, remote access, and the settings Helperr relies on (see below) |
 | Plex host | The machine Plex runs on, through node_exporter: media mounts, disk space, a disk gone read-only, CPU, load, memory, temperature, network (see below) |
 | Radarr, Sonarr | Health checks, the queue (and what's stuck in it), missing and cutoff unmet counts, root folder free space |
 | SABnzbd | Queue, speed, failed downloads in the last 7 days, warnings, free space |

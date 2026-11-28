@@ -46,7 +46,7 @@ Body: `{"name", "job", "cron", "timezone", "dry_run", "enabled"}`.
 | `POST /api/status/{radarr\|sonarr}/queue/remove` | `{"downloads", "method", "blocklist"}` |
 | `GET /api/library` | The Library page's rows, with the same filters as the page |
 | `GET /api/requests`, `GET /api/requests/users` | Requests and per-requester totals. `user`, `type`, `progress`, `min_days`, `period` (`year`, `last_year`, `30d`, `90d`, `365d`, `all`, `custom` with `since`/`until`) |
-| `GET /api/playback` | The Playback report. `window`, `user` |
+| `GET /api/playback` | The Playback report, with `failed_starts`. `window`, `user` |
 | `GET /api/events` | Log events. `level`, `requests`, `page` |
 
 Invalid filters return `422` with what's wrong.
@@ -64,4 +64,4 @@ Proposed fixes are confirmed on the page only. See [[Assistant]].
 
 ## Webhooks
 
-`POST /webhooks/arr` and `POST /webhooks/kometa` are the only addresses that take the app's API key instead of a sign-in. See [[Webhooks and Kometa]].
+`POST /webhooks/arr`, `POST /webhooks/kometa` and `POST /webhooks/tautulli` are the only addresses that take the app's API key instead of a sign-in. See [[Webhooks and Kometa]].

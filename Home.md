@@ -27,7 +27,7 @@ This wiki walks through each part of the app with screenshots. The [README](http
 
 ## Everything else
 
-- [[Webhooks and Kometa]]: let Radarr, Sonarr and Kometa tell Helperr what happened.
+- [[Webhooks and Kometa]]: let Radarr, Sonarr, Kometa and Tautulli tell Helperr what happened.
 - [[Settings]]: general options, connections, settings history and your login.
 - [[Settings Reference]]: the names behind every setting, as in error messages and the API.
 - [[Events and Logs]]: the app's own log.
