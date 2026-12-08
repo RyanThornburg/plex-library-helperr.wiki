@@ -15,6 +15,8 @@ Durations are written like `15m`, `12h`, `7d`. A typo is refused rather than gue
 | `followup_lookback` | Runs and upgrades older than this aren't followed up (default `2d`) |
 | `plan_max_age` | A removers, duplicates or TRaSH Guides plan older than this can't be applied (default `7d`) |
 | `min_free_gb` | Warn on Status when a root folder or SABnzbd folder has less free space than this (default `100`, `0` is off) |
+| `disk_full_percent` | Warn on Status's Library disk card when a disk holding Radarr/Sonarr root folders is this full, in percent (default `90`, `0` is off). It's an error once that disk would fill within 30 days at the current rate. |
+| `disk_min_free_tb` | The same warning when that disk has less free space than this, in TB (default `0`, off). Either threshold warns. |
 
 Each Radarr and Sonarr section (`[radarr]`, `[sonarr]`) also has its own `dry_run`, and a `tag` to add to everything its movers move.
 

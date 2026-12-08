@@ -30,6 +30,7 @@ On a phone the sidebar folds into a menu and the cards stack:
 | Bazarr | Health, wanted subtitles, throttled providers, its connection to Radarr/Sonarr |
 | Seerr | Pending requests and open issues (not kept in the incident history: they are work, not faults) |
 | Kometa | Its last run and its errors (see [[Webhooks and Kometa]]) |
+| Library disk | Each disk holding Radarr/Sonarr root folders: how full it is and when it fills at the current rate, from [[Library]] → Growth's snapshots. A warning when a disk reaches **Library disk full at** (90% by default) or drops under **or free space below** (off by default), both on Settings → General; an error when it would also fill within 30 days. Also a warning when no snapshot has been taken for 2 days |
 
 ### Plex's own checks
 

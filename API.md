@@ -45,6 +45,7 @@ Body: `{"name", "job", "cron", "timezone", "dry_run", "enabled"}`.
 | `GET /api/status/{radarr\|sonarr}/queue` | Stuck downloads |
 | `POST /api/status/{radarr\|sonarr}/queue/remove` | `{"downloads", "method", "blocklist"}` |
 | `GET /api/library` | The Library page's rows, with the same filters as the page |
+| `GET /api/library/growth` | Library → Growth: the library's size, every root folder, each month's size and what it added (`estimated` for the worked-out past), and each disk's free space, growth a day and `days_left` |
 | `GET /api/requests`, `GET /api/requests/users` | Requests and per-requester totals. `user`, `type`, `progress`, `min_days`, `period` (`year`, `last_year`, `30d`, `90d`, `365d`, `all`, `custom` with `since`/`until`) |
 | `GET /api/playback` | The Playback report, with `failed_starts`. `window`, `user` |
 | `GET /api/events` | Log events. `level`, `requests`, `page` |

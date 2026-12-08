@@ -28,3 +28,18 @@ The list shows the first rows; **Show all** lists the rest. **Download CSV** dow
 The library syncs every hour along with [[Requests]] (and **Sync now** in the toolbar). The first sync reads all of Tautulli's history and can take a few minutes on a big server. It runs in the background and never holds up jobs.
 
 The same data is at `GET /api/library` (see [[API]]).
+
+## Growth
+
+**Library → Growth** shows how big each Radarr and Sonarr root folder is over time, what each month added, and when each disk fills at the current rate. It needs Radarr or Sonarr connected, nothing else.
+
+- **Disks**: each disk holding root folders (the arrs' own disk space mounts; Radarr's and Sonarr's `/data` count once when they report the same size), how full it is, how fast it's growing and how long until it's full.
+- **Size**: the library at the end of each month, as a line.
+- **Added each month**: the last 24 months as columns. A month that shrank (removers, deleted shows) goes below the line.
+- **Root folders**: items with a file, files (Sonarr counts episodes), size, and the change over the last 30 days and the last year.
+
+Helperr reads the arrs every 6 hours and keeps one snapshot a day for good (**Sync now** reads again). The first time it reads an arr, it also works out the past from the files the arr has now, back to the earliest date the arr knows of. A file counts from when its movie or show was added, or when it aired or was released if that was later: a file's own date resets on every upgrade and re-download. Files deleted since aren't in that estimate and an upgraded file counts at today's size, so the past reads a little smaller than it was; the page draws it dashed (the line) or lighter (the columns).
+
+"Full in" uses the rate the library grew over the last 90 days until there's a month of snapshots, then the rate the disk's free space went down, which also counts downloads, backups and anything else on the disk. A disk past a threshold is a warning on [[Status]]'s Library disk card: set them on Settings → General (see [[Settings Reference]]).
+
+The same data is at `GET /api/library/growth` (see [[API]]).
